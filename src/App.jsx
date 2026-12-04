@@ -10,7 +10,7 @@ import "./App.css";
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/portfolio-router">
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<Home />} />
