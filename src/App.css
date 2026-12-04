@@ -164,3 +164,10 @@ footer {
   .hero h1 { font-size: 32px; }
   .about-card { flex-direction: column; }
 }
+
+.about-photo {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 12px;
+}

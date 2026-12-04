@@ -1,9 +1,11 @@
+import profilePhoto from "../assets/profile.jpg";
+
 export default function About() {
   return (
     <section className="page">
       <h1>About Me</h1>
       <div className="about-card">
-        <div className="avatar">IR</div>
+        <img className="about-photo" src={profilePhoto} alt="Iman Rawat" />
         <div>
           <h2>Iman Rawat</h2>
           <p>I am a Computer Engineering student at Gachon University. I enjoy learning programming and creating useful websites.</p>
