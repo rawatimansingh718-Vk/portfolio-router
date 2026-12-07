@@ -1,31 +1,90 @@
 import { useState } from "react";
-import projects from "../data/projects";
-import ProjectCard from "../components/ProjectCard";
+import { Link } from "react-router-dom";
+import useFetch from "../hooks/useFetch";
+
+const USERNAME = "rawatimansingh718-Vk";
 
 export default function Projects() {
-  const [filter, setFilter] = useState("All");
-  const technologies = ["All", ...new Set(projects.flatMap(p => p.tech))];
+  const { data: repositories, loading, error } = useFetch(
+    `https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=10`
+  );
 
-  const filteredProjects = filter === "All"
-    ? projects
-    : projects.filter(p => p.tech.includes(filter));
+  const [filter, setFilter] = useState("All");
+
+  if (loading) {
+    return <section className="page"><h1>My Projects</h1><p>Loading GitHub repositories...</p></section>;
+  }
+
+  if (error) {
+    return <section className="page"><h1>Unable to Load Projects</h1><p>{error}</p><p>Please try again later.</p></section>;
+  }
+
+  const languages = [
+    "All",
+    ...new Set((repositories || []).map(repo => repo.language).filter(Boolean))
+  ];
+
+  const filteredRepositories = (repositories || []).filter(repo =>
+    filter === "All" || repo.language === filter
+  );
 
   return (
-    <section className="page">
-      <h1>My Projects</h1>
-      <p>Here are some projects I have worked on.</p>
+    <section className="page github-projects">
+      <span className="api-label">LIVE GITHUB API</span>
+      <h1>My GitHub Projects</h1>
+      <p>Explore my latest repositories, technologies, and development work.</p>
+
       <div className="filters">
-        {technologies.map(tech => (
-          <button key={tech}
-            className={filter === tech ? "selected" : ""}
-            onClick={() => setFilter(tech)}>
-            {tech}
+        {languages.map(language => (
+          <button
+            key={language}
+            className={filter === language ? "selected" : ""}
+            onClick={() => setFilter(language)}
+          >
+            {language}
           </button>
         ))}
       </div>
-      <div className="project-grid">
-        {filteredProjects.map(project => (
-          <ProjectCard key={project.id} project={project} />
+
+      <p className="results-count">
+        Showing {filteredRepositories.length} repositories
+      </p>
+
+      <div className="github-grid">
+        {filteredRepositories.map(repo => (
+          <article className="github-card" key={repo.id}>
+            <div className="github-card-top">
+              <span>📁 Repository</span>
+              <span>★ {repo.stargazers_count}</span>
+            </div>
+
+            <h2>
+              <Link to={`/projects/${repo.name}`}>{repo.name}</Link>
+            </h2>
+
+            <p>{repo.description || "No description provided for this repository."}</p>
+
+            <div className="repo-stats">
+              <span>● {repo.language || "Other"}</span>
+              <span>⑂ {repo.forks_count} forks</span>
+            </div>
+
+            {repo.topics?.length > 0 && (
+              <div className="repo-topics">
+                {repo.topics.slice(0, 4).map(topic => (
+                  <span key={topic}>{topic}</span>
+                ))}
+              </div>
+            )}
+
+            <div className="repo-actions">
+              <Link to={`/projects/${repo.name}`}>View Details →</Link>
+              <a href={repo.html_url} target="_blank" rel="noreferrer">GitHub ↗</a>
+              {repo.homepage && (
+                <a href={repo.homepage} target="_blank" rel="noreferrer">Live Demo ↗</a>
+              )}
+            </div>
+          </article>
         ))}
       </div>
     </section>
