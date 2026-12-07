@@ -6,6 +6,7 @@ import Projects from "./pages/Projects";
 import ProjectDetail from "./pages/ProjectDetail";
 import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
+import FetchExercises from "./pages/FetchExercises";
 import "./App.css";
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:name" element={<ProjectDetail />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="fetch-api-exercises" element={<FetchExercises />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

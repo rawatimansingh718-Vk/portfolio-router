@@ -11,6 +11,7 @@ export default function Layout() {
             <NavLink to="/about">About</NavLink>
             <NavLink to="/projects">Projects</NavLink>
             <NavLink to="/contact">Contact</NavLink>
+            <NavLink to="/fetch-api-exercises">API Exercises</NavLink>
           </div>
         </nav>
       </header>
