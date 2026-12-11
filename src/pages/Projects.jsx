@@ -1,22 +1,53 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import useFetch from "../hooks/useFetch";
 
-const USERNAME = "rawatimansingh718-Vk";
-
 export default function Projects() {
-  const { data: repositories, loading, error } = useFetch(
-    `https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=10`
-  );
-
+  const [username, setUsername] = useState("rawatimansingh718-Vk");
+  const [searchInput, setSearchInput] = useState("rawatimansingh718-Vk");
   const [filter, setFilter] = useState("All");
 
+  const { data: repositories, loading, error } = useFetch(
+    `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=10`
+  );
+
+  function handleSearch(event) {
+    event.preventDefault();
+
+    const newUsername = searchInput.trim();
+
+    if (newUsername) {
+      setUsername(newUsername);
+      setFilter("All");
+    }
+  }
+
   if (loading) {
-    return <section className="page"><h1>My Projects</h1><p>Loading GitHub repositories...</p></section>;
+    return (
+      <section className="page">
+        <h1>My GitHub Projects</h1>
+        <p>Loading repositories for {username}...</p>
+      </section>
+    );
   }
 
   if (error) {
-    return <section className="page"><h1>Unable to Load Projects</h1><p>{error}</p><p>Please try again later.</p></section>;
+    return (
+      <section className="page">
+        <h1>Unable to Load Projects</h1>
+        <p>{error}</p>
+        <p>Check the GitHub username and try again.</p>
+        <form onSubmit={handleSearch}>
+          <input
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Enter GitHub username"
+          />
+          <button type="submit">Search</button>
+        </form>
+      </section>
+    );
   }
 
   const languages = [
@@ -31,8 +62,18 @@ export default function Projects() {
   return (
     <section className="page github-projects">
       <span className="api-label">LIVE GITHUB API</span>
-      <h1>My GitHub Projects</h1>
-      <p>Explore my latest repositories, technologies, and development work.</p>
+      <h1>GitHub Projects</h1>
+      <p>Explore repositories from any GitHub username.</p>
+
+      <form onSubmit={handleSearch}>
+        <input
+          type="text"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+          placeholder="Enter GitHub username"
+        />
+        <button type="submit">Search</button>
+      </form>
 
       <div className="filters">
         {languages.map(language => (
@@ -47,7 +88,7 @@ export default function Projects() {
       </div>
 
       <p className="results-count">
-        Showing {filteredRepositories.length} repositories
+        Showing {filteredRepositories.length} repositories for {username}
       </p>
 
       <div className="github-grid">
@@ -79,9 +120,13 @@ export default function Projects() {
 
             <div className="repo-actions">
               <Link to={`/projects/${repo.name}`}>View Details →</Link>
-              <a href={repo.html_url} target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href={repo.html_url} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
               {repo.homepage && (
-                <a href={repo.homepage} target="_blank" rel="noreferrer">Live Demo ↗</a>
+                <a href={repo.homepage} target="_blank" rel="noreferrer">
+                  Live Demo ↗
+                </a>
               )}
             </div>
           </article>
